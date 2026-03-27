@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balaji Educare GMAT Portal</title>
+  <meta name="description" content="Balaji Educare GMAT learning portal for Quant, Data Insights, and Verbal preparation.">
+  <link rel="stylesheet" href="./styles/site.css?v=20260327-quiz-list-fix">
+</head>
+<body>
+  <div class="background-orb orb-a" aria-hidden="true"></div>
+  <div class="background-orb orb-b" aria-hidden="true"></div>
+  <div class="background-grid" aria-hidden="true"></div>
+  <div id="app"></div>
+  <script>
+    (function () {
+      var app = document.getElementById("app");
+      if (!app) return;
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderCard(title, subtitle, bodyHtml) {
+        app.innerHTML =
+          '<div class="auth-shell"><section class="auth-card"><div class="card"><div class="card-header"><div><h1 class="page-title">' + title + '</h1><p class="page-subtitle">' + subtitle + '</p></div></div><div class="question-body">' + bodyHtml + '</div></div></section></div>';
+      }
+
+      app.innerHTML =
+        '<div class="auth-shell"><section class="auth-card"><div class="card"><div class="card-header"><div><h1 class="page-title">Loading Portal</h1><p class="page-subtitle">Preparing the Balaji Educare workspace...</p></div></div></div></section></div>';
+
+      var assetVersion = "20260327-quiz-list-fix";
+      var scripts = [
+        "./scripts/content.js?v=" + assetVersion,
+        "./data/generated/question-bank.generated.js?v=" + assetVersion,
+        "./data/question-bank.js?v=" + assetVersion,
+        "./data/generated/answer-keys.js?v=" + assetVersion,
+        "./data/generated/doc-source.js?v=" + assetVersion,
+        "./data/question-bank.curated.js?v=" + assetVersion,
+        "./data/generated/question-bank.cleaned.js?v=" + assetVersion,
+        "./data/question-bank.overrides.js?v=" + assetVersion,
+        "./scripts/app.js?v=" + assetVersion
+      ];
+
+      var currentScript = "";
+      var finished = false;
+
+      function fail(message, details) {
+        if (finished) return;
+        finished = true;
+        renderCard(
+          "Portal Error",
+          "A startup script failed before the app could mount.",
+          '<p><strong>' + escapeHtml(message) + '</strong></p>' +
+          (details ? '<pre class="helper-text">' + escapeHtml(details) + '</pre>' : "") +
+          '<p class="muted">Refresh once after the fix is applied.</p>'
+        );
+      }
+
+      window.addEventListener("error", function (event) {
+        if (finished) return;
+        var detail = currentScript ? ("While loading: " + currentScript) : "";
+        if (event && event.message) {
+          detail = detail ? detail + "\n\n" + event.message : event.message;
+        }
+        if (event && event.error && event.error.stack) {
+          detail = detail ? detail + "\n\n" + event.error.stack : event.error.stack;
+        }
+        fail("The browser reported a JavaScript startup error.", detail);
+      });
+
+      function loadScript(index) {
+        if (finished) return;
+        if (index >= scripts.length) {
+          finished = true;
+          return;
+        }
+
+        currentScript = scripts[index];
+        var script = document.createElement("script");
+        script.src = currentScript;
+        script.async = false;
+        script.onload = function () {
+          loadScript(index + 1);
+        };
+        script.onerror = function () {
+          fail("The browser could not load a required script file.", currentScript);
+        };
+        document.body.appendChild(script);
+      }
+
+      setTimeout(function () {
+        if (!finished) {
+          fail(
+            "The startup scripts did not complete.",
+            currentScript ? "Last script attempted: " + currentScript : "No script started."
+          );
+        }
+      }, 8000);
+
+      loadScript(0);
+    })();
+  </script>
+</body>
+</html>
